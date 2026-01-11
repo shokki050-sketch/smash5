@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Smash1 Burger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#111;
+  color:#fff;
+}
+header{
+  background:#000;
+  padding:20px;
+  text-align:center;
+  border-bottom:2px solid #f7c600;
+}
+header h1{margin:0;color:#f7c600;}
+header p{color:#ccc;margin-top:5px;}
+.container{
+  max-width:520px;
+  margin:auto;
+  padding:20px;
+}
+h2,h3{color:#f7c600;margin-bottom:10px;}
+
+.menu-item{
+  background:#1c1c1c;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:12px;
+  position:relative;
+}
+.menu-item h3{margin:0;font-size:18px;}
+.price{float:right;color:#f7c600;font-weight:bold;}
+.menu-item p{font-size:14px;color:#ccc;margin-top:8px;}
+
+.qty{
+  position:absolute;
+  right:12px;
+  bottom:12px;
+  width:60px;
+  padding:6px;
+  font-size:14px;
+  text-align:center;
+  border-radius:6px;
+  border:none;
+}
+
+input,select{
+  width:100%;
+  padding:12px;
+  margin-top:8px;
+  border-radius:8px;
+  border:none;
+  font-size:16px;
+}
+
+.btn{
+  width:100%;
+  padding:14px;
+  margin-top:12px;
+  border:none;
+  border-radius:8px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.btn.primary{background:#f7c600;color:#000;}
+.btn.secondary{background:#333;color:#fff;}
+.btn.pay{background:#28a745;color:#fff;}
+
+.contact-box{
+  background:#1c1c1c;
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:15px;
+}
+
+footer{
+  text-align:center;
+  font-size:14px;
+  color:#777;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🍔 Smash1 Burger</h1>
+<p>Tez • Mazali • Ishonchli</p>
+</header>
+
+<div class="container">
+
+<h2>📋 Menyu</h2>
+
+<div class="menu-item">
+<h3>🍔 Smash Burger <span class="price">35 000</span></h3>
+<p>Mol go‘shti, cheddar, sous</p>
+<input type="number" id="smash" class="qty" min="0" value="0">
+</div>
+
+<div class="menu-item">
+<h3>🍔 Double Smash <span class="price">45 000</span></h3>
+<p>2x mol go‘shti, 2x cheddar</p>
+<input type="number" id="double" class="qty" min="0" value="0">
+</div>
+
+<div class="menu-item">
+<h3>🍗 Chicken Burger <span class="price">32 000</span></h3>
+<p>Tovuq filesi</p>
+<input type="number" id="chicken" class="qty" min="0" value="0">
+</div>
+
+<div class="menu-item">
+<h3>🌭 Hot-dog <span class="price">25 000</span></h3>
+<p>Sosiska, ketchup</p>
+<input type="number" id="hotdog" class="qty" min="0" value="0">
+</div>
+
+<div class="menu-item">
+<h3>🍟 Fri <span class="price">15 000</span></h3>
+<p>Kartoshka fri</p>
+<input type="number" id="fri" class="qty" min="0" value="0">
+</div>
+
+<h2>💰 Jami: <span id="total">0</span> so‘m</h2>
+
+<h2>📦 Buyurtma</h2>
+
+<form id="orderForm">
+<input type="text" id="name" placeholder="Ismingiz" required>
+<input type="text" id="phone" placeholder="Telefon raqam" required>
+
+<h3>💳 To‘lov usuli</h3>
+<select id="paymentMethod" required>
+  <option value="">Tanlang</option>
+  <option value="Naqd">💵 Naqd pul</option>
+  <option value="Karta">💳 Karta (Payme)</option>
+  <option value="Click">📲 Click</option>
+</select>
+
+<button type="button" id="payBtn" class="btn pay" style="display:none;">
+💳 Karta bilan to‘lash
+</button>
+
+<div id="receiptBox" style="display:none;">
+<h3>🧾 To‘lov cheki (rasm)</h3>
+<input type="file" id="receipt" accept="image/*">
+</div>
+
+<button type="button" class="btn secondary" onclick="getLocation()">
+📍 Lokatsiyani qo‘shish
+</button>
+
+<button type="submit" class="btn primary">
+📤 Telegramga yuborish
+</button>
+</form>
+
+<h2>📞 Bog‘lanish</h2>
+<div class="contact-box">
+📱 +998 93 094 07 77
+</div>
+
+</div>
+
+<footer>© 2026 Smash1 Burger</footer>
+
+<script>
+let userLocation="";
+
+const prices={
+smash:35000,
+double:45000,
+chicken:32000,
+hotdog:25000,
+fri:15000
+};
+
+function calc(){
+let total=
+smash.value*prices.smash+
+double.value*prices.double+
+chicken.value*prices.chicken+
+hotdog.value*prices.hotdog+
+fri.value*prices.fri;
+document.getElementById("total").innerText=total;
+return total;
+}
+
+document.querySelectorAll(".qty").forEach(i=>{
+i.addEventListener("input",calc);
+});
+
+const paymentMethod=document.getElementById("paymentMethod");
+const receiptBox=document.getElementById("receiptBox");
+const receiptInput=document.getElementById("receipt");
+const payBtn=document.getElementById("payBtn");
+
+paymentMethod.addEventListener("change",()=>{
+if(paymentMethod.value==="Karta"||paymentMethod.value==="Click"){
+receiptBox.style.display="block";
+payBtn.style.display="block";
+receiptInput.required=true;
+}else{
+receiptBox.style.display="none";
+payBtn.style.display="none";
+receiptInput.required=false;
+receiptInput.value="";
+}
+});
+
+payBtn.addEventListener("click",()=>{
+const sum=calc();
+if(sum<=0){alert("Avval ovqat tanlang");return;}
+
+if(paymentMethod.value==="Click"){
+window.open(
+"https://my.click.uz/services/pay?CLICKKKKKKKKKKK&amount="+sum,
+"_blank"
+);
+}
+if(paymentMethod.value==="Karta"){
+window.open("https://payme.uz/home","_blank");
+}
+});
+
+function getLocation(){
+if(navigator.geolocation){
+navigator.geolocation.getCurrentPosition(pos=>{
+userLocation="📍 https://maps.google.com/?q="+
+pos.coords.latitude+","+pos.coords.longitude;
+alert("Lokatsiya qo‘shildi");
+});
+}
+}
+
+orderForm.addEventListener("submit",e=>{
+e.preventDefault();
+
+if((paymentMethod.value==="Karta"||paymentMethod.value==="Click") && !receiptInput.files[0]){
+alert("Chek rasmini yuklang");
+return;
+}
+
+let text="📦 YANGI BUYURTMA\n\n";
+text+="👤 "+name.value+"\n";
+text+="📞 "+phone.value+"\n\n";
+
+if(smash.value>0) text+="🍔 Smash x"+smash.value+"\n";
+if(double.value>0) text+="🍔 Double x"+double.value+"\n";
+if(chicken.value>0) text+="🍗 Chicken x"+chicken.value+"\n";
+if(hotdog.value>0) text+="🌭 Hot-dog x"+hotdog.value+"\n";
+if(fri.value>0) text+="🍟 Fri x"+fri.value+"\n";
+
+text+="\n💰 Jami: "+calc()+" so‘m";
+text+="\n💳 To‘lov: "+paymentMethod.value;
+if(receiptInput.files[0]) text+="\n🧾 Chek: "+receiptInput.files[0].name;
+text+="\n"+(userLocation||"📍 Lokatsiya yo‘q");
+
+const botUsername="shoxjahonibrogimov"; // 🔴 BU YERGA BOT USERNAME
+window.open(
+"https://t.me/"+botUsername+"?text="+encodeURIComponent(text),
+"_blank"
+);
+});
+</script>
+
+</body>
+</html>
